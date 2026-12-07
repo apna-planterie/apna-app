@@ -97,8 +97,11 @@ var T = qs.get("t");
 try { if (T) localStorage.setItem("apnaToken", T); else T = localStorage.getItem("apnaToken"); } catch (e) {}
 // Keep ?t= in the address so a home-screen install (iPhone too) opens this person's page
 
+// A random code for this phone, kept on the phone. The server locks each personal link to one phone.
+var DEV = null;
+try { DEV = localStorage.getItem("apnaDevice"); if (!DEV) { DEV = (Date.now().toString(36) + Math.random().toString(36).slice(2, 12)); localStorage.setItem("apnaDevice", DEV); } } catch (e) {}
 function api(params) {
-  params.t = T;
+  params.t = T; params.dev = DEV || "";
   var url = API + "?" + new URLSearchParams(params).toString();
   return fetch(url, { credentials: "omit" }).then(function (r) { return r.json(); }).then(function (r) {
     if (r && r.error) throw new Error(r.error);
