@@ -36,10 +36,13 @@ input,textarea,select{width:100%;box-sizing:border-box;font-size:17px;padding:10
     <h1>Apna Planterie</h1>
     <p style="font-size:18px">कृपया WhatsApp पर मिला अपना लिंक खोलें।<br><span class="muted">Please open your personal link from WhatsApp.</span></p>
   </div>
-  <div id="loading" style="display:none;text-align:center;margin-top:50px">
-    <img src="/icons/logo.png" width="72" height="72" alt="" style="animation:fl 1.6s ease-in-out infinite">
-    <div class="muted" style="margin-top:14px">🌱 आज का टिप / Plant tip</div>
-    <div id="tip" style="font-size:19px;margin:8px 18px;line-height:1.5"></div>
+  <div id="loading" style="display:none;text-align:center;margin-top:24px">
+    <img src="/icons/logo.png" width="40" height="40" alt="" style="animation:fl 1.6s ease-in-out infinite">
+    <div class="card" style="margin-top:10px">
+      <img id="tipimg" alt="" width="180" height="180" style="border-radius:14px;background:#f4efe3;display:block;margin:0 auto">
+      <div id="tipwho" style="color:#2f7d46;font-weight:bold;font-size:17px;margin-top:10px"></div>
+      <div id="tip" style="font-size:19px;margin:6px 4px 0;line-height:1.5"></div>
+    </div>
   </div>
   <div id="app">
     <div class="top"><img src="/icons/logo.png" width="52" height="52" alt="">
@@ -171,26 +174,34 @@ fill("from", 0, 60, 0); fill("to", 0, 60, null, "Same day / उसी दिन"
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(function () {});
 var TIPS = [
-  "पानी तभी दें जब ऊपर की 2-3 cm मिट्टी सूख जाए। ज़्यादा पानी से जड़ें सड़ जाती हैं।",
-  "पत्तों को गीले कपड़े से पोंछें, धूल हटने से पौधा अच्छे से साँस लेता है।",
-  "गमले में नीचे छेद ज़रूर होना चाहिए, ताकि ज़्यादा पानी बाहर निकल सके।",
-  "सर्दियों में पौधों को कम पानी चाहिए, क्योंकि वो धीरे बढ़ते हैं।",
-  "पीले पत्ते अक्सर ज़्यादा पानी की निशानी होते हैं।",
-  "भूरे, सूखे किनारे वाले पत्ते मतलब हवा बहुत सूखी है या पानी कम है।",
-  "हर 2 हफ़्ते में गमला थोड़ा घुमाएँ, ताकि पौधा सीधा बढ़े।",
-  "Succulents को तेज़ रोशनी और बहुत कम पानी चाहिए।",
-  "Money plant पानी में भी उग जाता है, बस हर हफ़्ते पानी बदलें।",
-  "नए पौधे को धूप में अचानक न रखें, धीरे-धीरे आदत डालें।",
-  "सूखे और मुरझाए पत्ते काट दें, नई पत्तियाँ जल्दी आती हैं।",
-  "Snake plant कम रोशनी में भी अच्छा रहता है और महीने में 2-3 बार पानी काफ़ी है।",
-  "सुबह पानी देना सबसे अच्छा है, रात को गीली मिट्टी में फंगस लग सकता है।",
-  "पत्तों पर सफ़ेद रुई जैसे कीड़े दिखें तो नीम तेल वाला पानी छिड़कें।",
-  "ठंडे पानी की जगह कमरे के तापमान वाला पानी दें।",
-  "पौधे को AC या हीटर की सीधी हवा से दूर रखें।",
-  "Terrarium को सीधी धूप से दूर रखें, अंदर बहुत गरमी हो जाती है।",
-  "जड़ें गमले के छेद से बाहर दिखें तो बड़ा गमला बदलने का समय है।"
+  ["fiddle.webp","🌿 Fiddle leaf fig","मेरे बड़े पत्ते पोंछते रहो, मैं धूप खाता हूँ।"],
+  ["rubber.webp","🌿 Rubber plant","गीले कपड़े से पत्ते पोंछो, मैं चमक उठूँगा।"],
+  ["monstera.webp","🌿 Monstera","थोड़ा-थोड़ा नहीं, एक बार में अच्छे से पानी दो।"],
+  ["snake.webp","🌿 Snake plant","ज़्यादा प्यार से मैं डूब जाता हूँ। पूरी मिट्टी सूखने पर ही पानी दो।"],
+  ["zz.webp","🌿 ZZ plant","मैं भूलने वालों का दोस्त हूँ, हफ़्तों बिना पानी के रह लेता हूँ।"],
+  ["areca.webp","🌿 Areca palm","पहले उंगली डालो, ऊपर की 2 inch मिट्टी सूखी हो तब पानी दो। पर पूरा मत सूखने देना।"],
+  ["peacelily.webp","🌿 Peace lily","पत्ते लटक गए? मुझे प्यास लगी है। पानी दो, घंटे भर में खड़ा हो जाऊँगा।"],
+  ["calathea.webp","🌿 Calathea","रात को मेरे पत्ते ऊपर मुड़ जाते हैं, मैं सोने जा रहा हूँ। 🙏"],
+  ["croton.webp","🌿 Croton","Bright light चाहिए, वरना मेरे रंग फीके पड़ जाते हैं।"],
+  ["aglaonema.webp","🌿 Aglaonema Lipstick","रोशनी में मेरा गुलाबी रंग खिलता है, पर तेज़ धूप में नहीं।"],
+  ["pothos.webp","🌿 Pothos","पीला पत्ता मतलब ज़्यादा पानी। मिट्टी सूखने दो।"],
+  ["moneyplant.webp","🌿 Money plant","पानी की बोतल में भी उग जाता हूँ, बस हर हफ़्ते पानी बदलो।"],
+  ["fern.webp","🌿 Fern","AC की सीधी हवा? ना बाबा ना। मुझे नमी पसंद है।"],
+  ["cactus.webp","🌿 Cactus","पानी तब दो जब मैं प्यासा हूँ, जब तुम bored हो तब नहीं।"],
+  ["aloe.webp","🌿 Aloe vera","तेज़ धूप पसंद है, और पानी बहुत कम।"],
+  ["bop.webp","🌿 Bird of Paradise","बड़ा floor plant हूँ, थोड़ा पानी मेरी जड़ों तक नहीं पहुँचता।"],
+  ["spider.webp","🌿 Spider plant","मेरे छोटे बच्चे निकलते हैं, उन्हें अलग गमले में लगा दो।"],
+  ["syngonium.webp","🌿 Syngonium","हर हफ़्ते गमला घुमाओ, वरना मैं खिड़की की तरफ़ झुक जाता हूँ।"],
+  ["g_drain.svg","🌿 सब पौधों के लिए","गमले में नीचे छेद ज़रूरी है, वरना जड़ें सड़ जाती हैं।"],
+  ["g_winter.svg","🌿 सब पौधों के लिए","सर्दी में पौधे आराम करते हैं। पानी कम दो, खाद मत दो।"],
+  ["g_morning.svg","🌿 सब पौधों के लिए","सुबह पानी दो, रात को नहीं। रात की गीली मिट्टी में fungus लगती है।"],
+  ["g_mealybug.svg","🌿 सब पौधों के लिए","पत्तों पे सफ़ेद रुई दिखे? वो mealybug हैं, नीम तेल का spray करो।"],
+  ["g_terrarium.svg","🌿 Terrarium","सीधी धूप से दूर रखो, अंदर बहुत गरमी हो जाती है।"],
+  ["s_tip.svg","⭐ Staff के लिए","Customer को पौधा देते वक़्त एक care tip ज़रूर बताओ।"],
+  ["s_clean.svg","⭐ Staff के लिए","Plant बेचने से पहले पत्ते साफ़ करो और सूखे पत्ते हटाओ।"]
 ];
-$("tip").textContent = TIPS[Math.floor(Math.random() * TIPS.length)];
+var TP = TIPS[Math.floor(Math.random() * TIPS.length)];
+$("tipimg").src = "/tips/" + TP[0]; $("tipwho").textContent = TP[1]; $("tip").textContent = TP[2];
 if (!T) { $("nolink").style.display = "block"; }
 else {
   var c = null;
