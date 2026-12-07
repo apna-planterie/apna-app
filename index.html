@@ -8,6 +8,8 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icons/icon-192.png">
 <link rel="apple-touch-icon" href="/icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Apna Planterie">
 <style>
 body{font-family:Arial,sans-serif;background:#f4f1ea;margin:0;color:#1f2a22}
 .w{max-width:440px;margin:0 auto;padding:18px}
@@ -93,7 +95,7 @@ var $ = function (id) { return document.getElementById(id); };
 var qs = new URLSearchParams(location.search);
 var T = qs.get("t");
 try { if (T) localStorage.setItem("apnaToken", T); else T = localStorage.getItem("apnaToken"); } catch (e) {}
-if (qs.get("t")) history.replaceState(null, "", "/");
+// Keep ?t= in the address so a home-screen install (iPhone too) opens this person's page
 
 function api(params) {
   params.t = T;

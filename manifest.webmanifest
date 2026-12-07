@@ -1,7 +1,6 @@
 {
   "name": "Apna Planterie",
   "short_name": "Apna Planterie",
-  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#f4f1ea",
