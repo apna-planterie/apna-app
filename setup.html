@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apna Planterie – Approver setup</title>
+<meta name="theme-color" content="#006b60">
+<link rel="icon" href="/icons/icon-192.png">
+<style>
+body{font-family:Arial,sans-serif;background:#f4f1ea;margin:0;color:#1f2a22}
+.w{max-width:440px;margin:40px auto;padding:18px;text-align:center}
+.card{background:#fff;border-radius:14px;padding:22px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+h1{color:#2f5d3a;font-size:22px;margin:10px 0}
+p{font-size:18px}
+.ok{color:#2f7d46}.err{color:#b3261e}
+</style>
+</head>
+<body>
+<div class="w"><div class="card">
+  <img src="/icons/logo.png" width="64" height="64" alt="">
+  <h1 id="h">Setting up...</h1>
+  <p id="m"></p>
+  <p style="font-size:14px;color:#66706a">Open your approval links on this phone only.</p>
+</div></div>
+<script>
+var API = "https://script.google.com/macros/s/AKfycbyhANiBgowRj21M053bTHor_iZvyO7iDZvdEi5h0wHM3SKCEvKf951icAi__LjL7uAE/exec";
+var q = new URLSearchParams(location.search);
+var DEV = null;
+try { DEV = localStorage.getItem("apnaDevice"); if (!DEV) { DEV = (Date.now().toString(36) + Math.random().toString(36).slice(2, 12)); localStorage.setItem("apnaDevice", DEV); } } catch (e) {}
+fetch(API + "?" + new URLSearchParams({ api: "adminsetup", s: q.get("s") || "", dev: DEV || "" }).toString(), { credentials: "omit" })
+  .then(function (r) { return r.json(); })
+  .then(function (x) {
+    if (x.error) throw new Error(x.error);
+    document.getElementById("h").textContent = "✅ Phone set up";
+    document.getElementById("m").textContent = "This phone can now " + (x.role === "Approver" ? "approve requests" : "approve phone resets") + " as " + x.name + ".";
+    document.getElementById("m").className = "ok";
+  })
+  .catch(function (e) {
+    document.getElementById("h").textContent = "Could not set up";
+    document.getElementById("m").textContent = e.message;
+    document.getElementById("m").className = "err";
+  });
+</script>
+</body>
+</html>

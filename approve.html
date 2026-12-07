@@ -20,25 +20,37 @@ p{font-size:18px}
   <img src="/icons/logo.png" width="64" height="64" alt="">
   <h1 id="h">Saving...</h1>
   <p id="m"></p>
+  <button id="rem" style="display:none;font-size:18px;padding:14px 18px;border:0;border-radius:12px;background:#006b60;color:#fff;margin-top:6px">🔔 Remind Himank &amp; Farial</button>
+  <p id="m2"></p>
   <p style="font-size:14px;color:#66706a">You can close this page.</p>
 </div></div>
 <script>
 var API = "https://script.google.com/macros/s/AKfycbyhANiBgowRj21M053bTHor_iZvyO7iDZvdEi5h0wHM3SKCEvKf951icAi__LjL7uAE/exec";
 var q = new URLSearchParams(location.search);
-var params = new URLSearchParams({ api: "approve", r: q.get("r") || "", d: q.get("d") || "", k: q.get("k") || "" });
-fetch(API + "?" + params.toString(), { credentials: "omit" })
-  .then(function (r) { return r.json(); })
+// Same phone code as the staff app; approver phones are set up once with setup.html
+var DEV = null;
+try { DEV = localStorage.getItem("apnaDevice"); if (!DEV) { DEV = (Date.now().toString(36) + Math.random().toString(36).slice(2, 12)); localStorage.setItem("apnaDevice", DEV); } } catch (e) {}
+function $(i) { return document.getElementById(i); }
+function call(p) {
+  p.dev = DEV || "";
+  return fetch(API + "?" + new URLSearchParams(p).toString(), { credentials: "omit" }).then(function (r) { return r.json(); })
+    .then(function (x) { if (x.error) throw new Error(x.error); return x; });
+}
+function say(h, m, ok) { $("h").textContent = h; $("m").textContent = m; $("m").className = ok ? "ok" : "err"; }
+function remind() {
+  $("rem").disabled = true;
+  call({ api: "remind", r: q.get("r") || "" })
+    .then(function (x) { say("🔔 Reminder", x.msg, true); $("rem").style.display = "none"; })
+    .catch(function (e) { $("rem").disabled = false; say("Could not send", e.message, false); });
+}
+$("rem").onclick = remind;
+if (q.get("m") === "remind") remind();
+else call({ api: "approve", r: q.get("r") || "", d: q.get("d") || "" })
   .then(function (x) {
-    if (x.error) throw new Error(x.error);
-    document.getElementById("h").textContent = q.get("d") === "Approved" ? "✅ Done" : "❌ Done";
-    document.getElementById("m").textContent = x.msg;
-    document.getElementById("m").className = "ok";
+    if (x.notAllowed) { say("Not allowed", x.msg + (x.status && x.status !== "Pending" ? " (Already " + String(x.status).toLowerCase() + ".)" : ""), false); if (x.status === "Pending") $("rem").style.display = "inline-block"; return; }
+    say(q.get("d") === "Approved" ? "✅ Done" : "❌ Done", x.msg, true);
   })
-  .catch(function (e) {
-    document.getElementById("h").textContent = "Could not save";
-    document.getElementById("m").textContent = e.message;
-    document.getElementById("m").className = "err";
-  });
+  .catch(function (e) { say("Could not save", e.message, false); });
 </script>
 </body>
 </html>

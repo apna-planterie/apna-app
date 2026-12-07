@@ -53,7 +53,8 @@ input,textarea,select{width:100%;box-sizing:border-box;font-size:17px;padding:10
     <div id="sync"></div>
 
     <div class="card"><button id="main" class="big done" disabled>...</button>
-      <div id="msg" class="msg"></div><div class="muted" id="times" style="text-align:center"></div></div>
+      <div id="msg" class="msg"></div><div class="muted" id="times" style="text-align:center"></div>
+      <div id="locked" style="display:none;text-align:center;margin-top:12px"><button class="btn" id="resetBtn">🔓 नया फ़ोन? Reset माँगें / Ask for reset</button><div id="rmsg" class="msg"></div></div></div>
 
     <div id="warn" class="card" style="display:none;background:#fff4e5"><b>कृपया ठीक करें / Please fix</b><div id="warnl"></div></div>
 
@@ -104,9 +105,24 @@ function api(params) {
   params.t = T; params.dev = DEV || "";
   var url = API + "?" + new URLSearchParams(params).toString();
   return fetch(url, { credentials: "omit" }).then(function (r) { return r.json(); }).then(function (r) {
-    if (r && r.error) throw new Error(r.error);
+    if (r && r.error) {
+      if (String(r.error).indexOf("LOCKED|") === 0) { showLocked(params.api === "punch" ? params.a : ""); throw new Error(r.error.slice(7)); }
+      throw new Error(r.error);
+    }
     return r;
   });
+}
+// This link is locked to another phone: let the person ask Himank, Farial or Sachin for a reset
+function showLocked(act) {
+  $("locked").style.display = "block";
+  $("resetBtn").onclick = function () {
+    var b = this; b.disabled = true;
+    var ua = /iPhone|iPad/.test(navigator.userAgent) ? "iPhone" : (/Android/.test(navigator.userAgent) ? "Android" : "Phone");
+    var p = { api: "reset", t: T, dev: DEV || "", act: act || "", ua: ua };
+    fetch(API + "?" + new URLSearchParams(p).toString(), { credentials: "omit" }).then(function (r) { return r.json(); })
+      .then(function (x) { if (x.error) throw new Error(x.error); m("rmsg", x.msg, true); })
+      .catch(function (e) { b.disabled = false; m("rmsg", e.message, false); });
+  };
 }
 function m(id, t, ok) { var el = $(id); el.textContent = t; el.className = "msg " + (ok ? "ok" : "err"); }
 
