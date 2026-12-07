@@ -87,7 +87,7 @@ if (qs.get("t")) history.replaceState(null, "", "/");
 
 function api(params) {
   params.t = T;
-  var url = API + "?api=1&" + new URLSearchParams(params).toString();
+  var url = API + "?" + new URLSearchParams(params).toString();
   return fetch(url, { credentials: "omit" }).then(function (r) { return r.json(); }).then(function (r) {
     if (r && r.error) throw new Error(r.error);
     return r;
