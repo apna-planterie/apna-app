@@ -50,8 +50,9 @@ $("s").onclick = function () {
   var t = $("t").value.trim(); if (!t) { say("Please write a reply.", false); return; }
   $("s").disabled = true; say("Sending...", true);
   call({ text: t }).then(function (x) {
-    $("h").textContent = "✅ Sent"; $("f").style.display = "none"; say("Taking you back to Chat...", true);
-    setTimeout(function () { location.href = x.chat || "https://chat.google.com"; }, 900);
+    $("h").textContent = "✅ Sent"; $("f").style.display = "none"; $("q").style.display = "none";
+    say("Reply saved and posted in Chat. Press Back to return to Chat.", true);
+    setTimeout(function () { try { window.close(); } catch (e) {} }, 700);
   }).catch(function (e) { $("s").disabled = false; say(e.message, false); });
 };
 </script>
