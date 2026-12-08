@@ -29,6 +29,8 @@ input,textarea,select{width:100%;box-sizing:border-box;font-size:17px;padding:10
 .opt small{font-size:13px;color:#66706a}
 #app{display:none}
 @keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@media print{body *{visibility:hidden}#payPrint,#payPrint *{visibility:visible}#payPrint{position:absolute;left:0;top:0;width:100%}}
+.chip{display:inline-block;font-size:12px;border-radius:10px;padding:2px 8px;background:#eee;margin-left:6px}
 #sync{font-size:12px;color:#9aa39c;text-align:right;min-height:14px}
 </style>
 </head>
@@ -69,9 +71,15 @@ input,textarea,select{width:100%;box-sizing:border-box;font-size:17px;padding:10
     <div id="warn" class="card" style="display:none;background:#fff4e5"><b>कृपया ठीक करें / Please fix</b><div id="warnl"></div></div>
 
     <div class="card"><div class="muted" style="margin-bottom:4px">और कुछ? / Anything else?</div>
+      <button class="opt" id="payOpt" data-p="pPay">🧾 मेरी पे-स्लिप<span id="payBadge" style="color:#b3261e;font-size:14px"></span><br><small>My payslips</small></button>
       <button class="opt" data-p="pLeave">🌴 छुट्टी चाहिए<br><small>Ask for leave</small></button>
       <button class="opt" data-p="pOT">⏰ ओवरटाइम लिखें<br><small>Log extra hours worked</small></button>
       <button class="opt" data-p="pFix">✏️ आना / जाना दबाना भूल गए<br><small>Forgot to check in or out</small></button></div>
+
+    <div id="pPay" class="card pane"><b>🧾 मेरी पे-स्लिप / My payslips</b>
+      <div id="payList" class="muted" style="margin-top:6px">...</div>
+      <div id="payDet" style="margin-top:10px"></div>
+      <div id="pmsg" class="msg"></div></div>
 
     <div id="pLeave" class="card pane"><b>🌴 छुट्टी चाहिए / Ask for leave</b>
       <div class="muted">बची हुई पेड छुट्टी / Paid leave left: <b id="bal">-</b><br>मैनेजर के मंज़ूर करने पर ही छुट्टी पक्की होगी। / Leave is confirmed only after approval.</div>
@@ -211,6 +219,68 @@ function fill(id, a, b, def, first) {
 }
 fill("from", 0, 60, 0); fill("to", 0, 60, null, "Same day / उसी दिन"); fill("otd", -14, 0, 0); fill("fxd", -14, 0, -1);
 
+
+// ---- Payslips ----
+var PAYS = [], PAYSEL = "";
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+function money(x) { return "₹" + Number(x || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 }); }
+var PST = { Pending: "🔴 जाँचें / Please check", Agreed: "✅ सही / Confirmed", Question: "❓ सवाल भेजा / Question sent", Answered: "💬 जवाब आया / Reply received" };
+function loadPay(quiet) {
+  api({ api: "payslips" }).then(function (r) {
+    PAYS = r.payslips || [];
+    var pend = PAYS.filter(function (p) { return p.status === "Pending"; }).length;
+    $("payBadge").textContent = pend ? "  🔴 नई / New" : "";
+    if (!quiet) renderPay();
+  }).catch(function (e) { if (!quiet) $("payList").innerHTML = '<span class="err">' + esc(e.message) + "</span>"; });
+}
+function renderPay() {
+  if (!PAYS.length) { $("payList").textContent = "अभी कोई पे-स्लिप नहीं / No payslips yet"; $("payDet").innerHTML = ""; return; }
+  var sel = 0; PAYS.forEach(function (p, i) { if (p.month === PAYSEL) sel = i; });
+  $("payList").innerHTML = PAYS.map(function (p, i) {
+    return '<button class="opt" data-pm="' + i + '" style="' + (i === sel ? "border-color:#2f7d46;background:#dff0e1" : "") + '">' + esc(p.month) + " — " + money(p.net) +
+      '<span class="chip">' + (PST[p.status] || p.status) + "</span></button>";
+  }).join("");
+  [].forEach.call($("payList").querySelectorAll("[data-pm]"), function (b) { b.onclick = function () { PAYSEL = PAYS[+b.getAttribute("data-pm")].month; renderPay(); }; });
+  showPay(sel);
+}
+function showPay(i) {
+  var p = PAYS[i];
+  var row = function (a, b, bold) { return '<div class="row"><span>' + a + "</span>" + (bold ? "<b>" : "<span>") + b + (bold ? "</b>" : "</span>") + "</div>"; };
+  var h = '<div id="payPrint" class="card" style="border:1px solid #ddd"><div style="text-align:center"><b>PLANTERIE STUDIO PRIVATE LIMITED</b><br><span class="muted">पे-स्लिप / Payslip — ' + esc(p.month) + "</span></div>" +
+    row("नाम / Name", esc(p.name)) + row("दिन / Days paid", esc(p.days)) +
+    (Number(p.leave) ? row("छुट्टी के दिन / Leave days", esc(p.leave)) : "") + (Number(p.ot) ? row("ओवरटाइम घंटे / OT hours", esc(p.ot)) : "") +
+    '<div style="margin-top:10px"><b>कमाई / Earnings</b></div>' + row("वेतन / Salary", money(p.salaryDays)) +
+    (Number(p.otPay) ? row("ओवरटाइम / Overtime", money(p.otPay)) : "") +
+    (Number(p.other) ? row("अन्य (इंसेंटिव सहित) / Other (incl. incentive)", money(p.other)) : "") + row("कुल कमाई / Total earnings", money(p.gross), 1) +
+    '<div style="margin-top:10px"><b>कटौती / Deductions</b></div>' +
+    (Number(p.leaveDed) ? row("छुट्टी कटौती / Leave deduction", money(p.leaveDed)) : "") +
+    (Number(p.damage) ? row("नुकसान / Damage or loss", money(p.damage)) : "") +
+    (Number(p.advance) ? row("एडवांस वापसी / Advance recovery", money(p.advance)) : "") +
+    (Number(p.adj) ? row("अन्य / Other adjustment", Number(p.adj) > 0 ? money(p.adj) : "+ " + money(-p.adj)) : "") +
+    row("कुल कटौती / Total deductions", money(p.totalDed), 1) +
+    '<div style="font-size:22px;font-weight:bold;text-align:center;background:#eef4ee;border-radius:10px;padding:12px;margin-top:12px">हाथ में / Net pay<br>' + money(p.net) + "</div>" +
+    '<div class="muted" style="margin-top:6px">Net pay is rounded to the nearest rupee.</div></div>';
+  h += '<button class="btn" id="payPrintBtn" style="background:#66706a;margin-bottom:10px">📄 PDF / Print</button>';
+  if (p.question) h += '<div class="card" style="background:#fff4e5"><b>आपका सवाल / Your question</b><div style="white-space:pre-line">' + esc(p.question) + "</div></div>";
+  if (p.reply) h += '<div class="card" style="background:#e8f3ea"><b>Planterie का जवाब / Planterie replied</b><div style="white-space:pre-line">' + esc(p.reply) + "</div></div>";
+  if (p.status === "Agreed") h += '<div class="msg ok">✅ आपने बताया कि सब सही है। धन्यवाद! / You confirmed this payslip. Thank you!</div>';
+  else h += '<div class="muted" style="margin-bottom:4px">कृपया जाँच लें / Please check it:</div><button class="btn" id="payOk" style="background:#2f7d46">✅ सब सही है / Looks right</button>' +
+    '<button class="btn" id="payQ" style="background:#c0592b;margin-top:8px">❓ मेरा सवाल है / I have a question</button>' +
+    '<div id="payQBox" style="display:none;margin-top:8px"><textarea id="payQT" rows="3" placeholder="🎤 अपना सवाल लिखें या बोलें / Write or speak your question"></textarea><button class="btn" id="payQS">सवाल भेजें / Send question</button></div>';
+  $("payDet").innerHTML = h;
+  $("payPrintBtn").onclick = function () { window.print(); };
+  if ($("payOk")) $("payOk").onclick = function () { payAck(p.month, "agree", ""); };
+  if ($("payQ")) $("payQ").onclick = function () { $("payQBox").style.display = "block"; };
+  if ($("payQS")) $("payQS").onclick = function () { payAck(p.month, "question", $("payQT").value); };
+}
+function payAck(month, act, text) {
+  m("pmsg", "", true); waitOn("भेज रहे हैं... / Sending...");
+  api({ api: "payslipack", month: month, act: act, text: text }).then(function (x) {
+    waitOff(); m("pmsg", x.msg, x.ok); if (x.ok) { PAYSEL = month; loadPay(false); }
+  }).catch(function (e) { waitOff(); m("pmsg", e.message, false); });
+}
+$("payOpt").addEventListener("click", function () { loadPay(false); });
+
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(function () {});
 var TIPS = [
   ["fiddle.webp","🌿 Fiddle leaf fig","मेरे बड़े पत्ते पोंछते रहो, मैं धूप खाता हूँ।","Keep wiping my big leaves. I eat sunlight."],
@@ -247,6 +317,7 @@ else {
   try { c = JSON.parse(localStorage.getItem("apnaState") || "null"); } catch (e) {}
   if (c && c.day === new Date().toDateString() && c.s) show(c.s, true); else $("loading").style.display = "block";
   load();
+  setTimeout(function () { loadPay(true); }, 1200);
 }
 </script>
 </body>
