@@ -44,7 +44,7 @@ input,textarea,select{width:100%;box-sizing:border-box;font-size:17px;padding:10
     <div class="card" style="margin-top:10px">
       <img id="tipimg" alt="" width="180" height="180" style="border-radius:14px;background:#f4efe3;display:block;margin:0 auto">
       <div id="tipwho" style="color:#2f7d46;font-weight:bold;font-size:17px;margin-top:10px"></div>
-      <div id="tip" style="font-size:19px;margin:6px 4px 0;line-height:1.5"></div>
+      <div id="tip" style="white-space:pre-line;font-size:19px;margin:6px 4px 0;line-height:1.5"></div>
     </div>
   </div>
   <div id="wait"><div class="w" style="text-align:center;margin-top:28px">
@@ -53,7 +53,7 @@ input,textarea,select{width:100%;box-sizing:border-box;font-size:17px;padding:10
     <div class="card" style="margin-top:10px">
       <img id="wimg" alt="" width="180" height="180" style="border-radius:14px;background:#f4efe3;display:block;margin:0 auto">
       <div id="wwho" style="color:#2f7d46;font-weight:bold;font-size:17px;margin-top:10px"></div>
-      <div id="wtip" style="font-size:19px;margin:6px 4px 0;line-height:1.5"></div>
+      <div id="wtip" style="white-space:pre-line;font-size:19px;margin:6px 4px 0;line-height:1.5"></div>
     </div>
   </div></div>
   <div id="app">
@@ -162,7 +162,7 @@ function load() {
 // While a tap is being saved, cover the screen with a plant tip
 function waitOn(text) {
   var t = TIPS[Math.floor(Math.random() * TIPS.length)];
-  $("wimg").src = "/tips/" + t[0]; $("wwho").textContent = t[1]; $("wtip").textContent = t[2];
+  $("wimg").src = "/tips/" + t[0]; $("wwho").textContent = t[1]; $("wtip").textContent = t[2] + "\n" + t[3];
   $("waitt").textContent = text; $("wait").style.display = "block";
 }
 function waitOff() { $("wait").style.display = "none"; }
@@ -213,34 +213,34 @@ fill("from", 0, 60, 0); fill("to", 0, 60, null, "Same day / उसी दिन"
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(function () {});
 var TIPS = [
-  ["fiddle.webp","🌿 Fiddle leaf fig","मेरे बड़े पत्ते पोंछते रहो, मैं धूप खाता हूँ।"],
-  ["rubber.webp","🌿 Rubber plant","गीले कपड़े से पत्ते पोंछो, मैं चमक उठूँगा।"],
-  ["monstera.webp","🌿 Monstera","थोड़ा-थोड़ा नहीं, एक बार में अच्छे से पानी दो।"],
-  ["snake.webp","🌿 Snake plant","ज़्यादा प्यार से मैं डूब जाता हूँ। पूरी मिट्टी सूखने पर ही पानी दो।"],
-  ["zz.webp","🌿 ZZ plant","मैं भूलने वालों का दोस्त हूँ, हफ़्तों बिना पानी के रह लेता हूँ।"],
-  ["areca.webp","🌿 Areca palm","पहले उंगली डालो, ऊपर की 2 inch मिट्टी सूखी हो तब पानी दो। पर पूरा मत सूखने देना।"],
-  ["peacelily.webp","🌿 Peace lily","पत्ते लटक गए? मुझे प्यास लगी है। पानी दो, घंटे भर में खड़ा हो जाऊँगा।"],
-  ["calathea.webp","🌿 Calathea","रात को मेरे पत्ते ऊपर मुड़ जाते हैं, मैं सोने जा रहा हूँ। 🙏"],
-  ["croton.webp","🌿 Croton","Bright light चाहिए, वरना मेरे रंग फीके पड़ जाते हैं।"],
-  ["aglaonema.webp","🌿 Aglaonema Lipstick","रोशनी में मेरा गुलाबी रंग खिलता है, पर तेज़ धूप में नहीं।"],
-  ["pothos.webp","🌿 Pothos","पीला पत्ता मतलब ज़्यादा पानी। मिट्टी सूखने दो।"],
-  ["moneyplant.webp","🌿 Money plant","पानी की बोतल में भी उग जाता हूँ, बस हर हफ़्ते पानी बदलो।"],
-  ["fern.webp","🌿 Fern","AC की सीधी हवा? ना बाबा ना। मुझे नमी पसंद है।"],
-  ["cactus.webp","🌿 Cactus","पानी तब दो जब मैं प्यासा हूँ, जब तुम bored हो तब नहीं।"],
-  ["aloe.webp","🌿 Aloe vera","तेज़ धूप पसंद है, और पानी बहुत कम।"],
-  ["bop.webp","🌿 Bird of Paradise","बड़ा floor plant हूँ, थोड़ा पानी मेरी जड़ों तक नहीं पहुँचता।"],
-  ["spider.webp","🌿 Spider plant","मेरे छोटे बच्चे निकलते हैं, उन्हें अलग गमले में लगा दो।"],
-  ["syngonium.webp","🌿 Syngonium","हर हफ़्ते गमला घुमाओ, वरना मैं खिड़की की तरफ़ झुक जाता हूँ।"],
-  ["g_drain.svg","🌿 सब पौधों के लिए","गमले में नीचे छेद ज़रूरी है, वरना जड़ें सड़ जाती हैं।"],
-  ["g_winter.svg","🌿 सब पौधों के लिए","सर्दी में पौधे आराम करते हैं। पानी कम दो, खाद मत दो।"],
-  ["g_morning.svg","🌿 सब पौधों के लिए","सुबह पानी दो, रात को नहीं। रात की गीली मिट्टी में fungus लगती है।"],
-  ["g_mealybug.svg","🌿 सब पौधों के लिए","पत्तों पे सफ़ेद रुई दिखे? वो mealybug हैं, नीम तेल का spray करो।"],
-  ["g_terrarium.svg","🌿 Terrarium","सीधी धूप से दूर रखो, अंदर बहुत गरमी हो जाती है।"],
-  ["s_tip.svg","⭐ Staff के लिए","Customer को पौधा देते वक़्त एक care tip ज़रूर बताओ।"],
-  ["s_clean.svg","⭐ Staff के लिए","Plant बेचने से पहले पत्ते साफ़ करो और सूखे पत्ते हटाओ।"]
+  ["fiddle.webp","🌿 Fiddle leaf fig","मेरे बड़े पत्ते पोंछते रहो, मैं धूप खाता हूँ।","Keep wiping my big leaves. I eat sunlight."],
+  ["rubber.webp","🌿 Rubber plant","गीले कपड़े से पत्ते पोंछो, मैं चमक उठूँगा।","Wipe my leaves with a damp cloth and I'll shine."],
+  ["monstera.webp","🌿 Monstera","थोड़ा-थोड़ा नहीं, एक बार में अच्छे से पानी दो।","Don't water a little at a time. Water well, once."],
+  ["snake.webp","🌿 Snake plant","ज़्यादा प्यार से मैं डूब जाता हूँ। पूरी मिट्टी सूखने पर ही पानी दो।","Too much love drowns me. Water only when the soil is fully dry."],
+  ["zz.webp","🌿 ZZ plant","मैं भूलने वालों का दोस्त हूँ, हफ़्तों बिना पानी के रह लेता हूँ।","I'm a friend of the forgetful. I can go weeks without water."],
+  ["areca.webp","🌿 Areca palm","पहले उंगली डालो, ऊपर की 2 inch मिट्टी सूखी हो तब पानी दो। पर पूरा मत सूखने देना।","Put a finger in first. Water when the top 2 inches are dry, but never let it dry out completely."],
+  ["peacelily.webp","🌿 Peace lily","पत्ते लटक गए? मुझे प्यास लगी है। पानी दो, घंटे भर में खड़ा हो जाऊँगा।","Drooping leaves? I'm thirsty. Water me and I'll stand up within an hour."],
+  ["calathea.webp","🌿 Calathea","रात को मेरे पत्ते ऊपर मुड़ जाते हैं, मैं सोने जा रहा हूँ। 🙏","My leaves fold up at night. I'm going to sleep. 🙏"],
+  ["croton.webp","🌿 Croton","Bright light चाहिए, वरना मेरे रंग फीके पड़ जाते हैं।","I need bright light, or my colours fade."],
+  ["aglaonema.webp","🌿 Aglaonema Lipstick","रोशनी में मेरा गुलाबी रंग खिलता है, पर तेज़ धूप में नहीं।","My pink glows in light, but not in harsh sun."],
+  ["pothos.webp","🌿 Pothos","पीला पत्ता मतलब ज़्यादा पानी। मिट्टी सूखने दो।","A yellow leaf means too much water. Let the soil dry."],
+  ["moneyplant.webp","🌿 Money plant","पानी की बोतल में भी उग जाता हूँ, बस हर हफ़्ते पानी बदलो।","I can even grow in a water bottle. Just change the water every week."],
+  ["fern.webp","🌿 Fern","AC की सीधी हवा? ना बाबा ना। मुझे नमी पसंद है।","Direct AC air? No way. I like humidity."],
+  ["cactus.webp","🌿 Cactus","पानी तब दो जब मैं प्यासा हूँ, जब तुम bored हो तब नहीं।","Water me when I'm thirsty, not when you're bored."],
+  ["aloe.webp","🌿 Aloe vera","तेज़ धूप पसंद है, और पानी बहुत कम।","I love strong sun, and very little water."],
+  ["bop.webp","🌿 Bird of Paradise","बड़ा floor plant हूँ, थोड़ा पानी मेरी जड़ों तक नहीं पहुँचता।","I'm a big floor plant. A little water won't reach my roots."],
+  ["spider.webp","🌿 Spider plant","मेरे छोटे बच्चे निकलते हैं, उन्हें अलग गमले में लगा दो।","I grow little babies. Plant them in a separate pot."],
+  ["syngonium.webp","🌿 Syngonium","हर हफ़्ते गमला घुमाओ, वरना मैं खिड़की की तरफ़ झुक जाता हूँ।","Turn my pot every week, or I lean towards the window."],
+  ["g_drain.svg","🌿 सब पौधों के लिए / All plants","गमले में नीचे छेद ज़रूरी है, वरना जड़ें सड़ जाती हैं।","A hole at the bottom of the pot is a must, or the roots rot."],
+  ["g_winter.svg","🌿 सब पौधों के लिए / All plants","सर्दी में पौधे आराम करते हैं। पानी कम दो, खाद मत दो।","Plants rest in winter. Water less, and don't give fertiliser."],
+  ["g_morning.svg","🌿 सब पौधों के लिए / All plants","सुबह पानी दो, रात को नहीं। रात की गीली मिट्टी में fungus लगती है।","Water in the morning, not at night. Wet soil at night grows fungus."],
+  ["g_mealybug.svg","🌿 सब पौधों के लिए / All plants","पत्तों पे सफ़ेद रुई दिखे? वो mealybug हैं, नीम तेल का spray करो।","White cotton on the leaves? That's mealybug. Spray neem oil."],
+  ["g_terrarium.svg","🌿 Terrarium","सीधी धूप से दूर रखो, अंदर बहुत गरमी हो जाती है।","Keep away from direct sun. It gets very hot inside."],
+  ["s_tip.svg","⭐ Staff के लिए / For staff","Customer को पौधा देते वक़्त एक care tip ज़रूर बताओ।","Always tell the customer one care tip when handing over a plant."],
+  ["s_clean.svg","⭐ Staff के लिए / For staff","Plant बेचने से पहले पत्ते साफ़ करो और सूखे पत्ते हटाओ।","Before selling a plant, clean the leaves and remove dry ones."]
 ];
 var TP = TIPS[Math.floor(Math.random() * TIPS.length)];
-$("tipimg").src = "/tips/" + TP[0]; $("tipwho").textContent = TP[1]; $("tip").textContent = TP[2];
+$("tipimg").src = "/tips/" + TP[0]; $("tipwho").textContent = TP[1]; $("tip").textContent = TP[2] + "\n" + TP[3];
 if (!T) { $("nolink").style.display = "block"; }
 else {
   var c = null;
