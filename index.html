@@ -71,7 +71,7 @@ input,textarea,select{width:100%;box-sizing:border-box;font-size:17px;padding:10
     <div id="warn" class="card" style="display:none;background:#fff4e5"><b>कृपया ठीक करें / Please fix</b><div id="warnl"></div></div>
 
     <div class="card"><div class="muted" style="margin-bottom:4px">और कुछ? / Anything else?</div>
-      <button class="opt" id="payOpt" data-p="pPay">🧾 मेरी पे-स्लिप<span id="payBadge" style="color:#b3261e;font-size:14px"></span><br><small>My payslips</small></button>
+      <button class="opt" id="payOpt" data-p="pPay" style="display:none">🧾 मेरी पे-स्लिप<span id="payBadge" style="color:#b3261e;font-size:14px"></span><br><small>My payslips</small></button>
       <button class="opt" data-p="pLeave">🌴 छुट्टी चाहिए<br><small>Ask for leave</small></button>
       <button class="opt" data-p="pOT">⏰ ओवरटाइम लिखें<br><small>Log extra hours worked</small></button>
       <button class="opt" data-p="pFix">✏️ आना / जाना दबाना भूल गए<br><small>Forgot to check in or out</small></button></div>
@@ -230,6 +230,7 @@ function loadPay(quiet) {
     PAYS = r.payslips || [];
     var pend = PAYS.filter(function (p) { return p.status === "Pending"; }).length;
     $("payBadge").textContent = pend ? "  🔴 नई / New" : "";
+    $("payOpt").style.display = PAYS.length ? "" : "none";
     if (!quiet) renderPay();
   }).catch(function (e) { if (!quiet) $("payList").innerHTML = '<span class="err">' + esc(e.message) + "</span>"; });
 }
