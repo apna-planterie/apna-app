@@ -156,7 +156,7 @@ function show(s, cached) {
   else { b.textContent = "आज का काम पूरा ✓"; b.className = "big done"; b.disabled = true; }
   $("times").textContent = (s.inTime ? "In " + s.inTime : "") + (s.outTime ? "  |  Out " + s.outTime : "");
   var w = $("warn");
-  if (s.missed && s.missed.length) { w.style.display = "block"; $("warnl").textContent = s.missed.join(", ") + ". नीचे सुधार भेजें / Send a correction below."; $("pFix").style.display = "block"; }
+  if (s.missed && s.missed.length) { w.style.display = "block"; $("warnl").textContent = s.missed.join(", ") + ". नीचे सुधार भेजें / Send a correction below."; }
   else w.style.display = "none";
   $("reqs").innerHTML = s.requests.length ? s.requests.map(function (r) {
     return '<div class="row"><span>' + r.text + '</span><b>' + r.status + '</b></div>';
