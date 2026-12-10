@@ -68,6 +68,12 @@ input,textarea,select{width:100%;box-sizing:border-box;font-size:17px;padding:10
       <div id="msg" class="msg"></div><div class="muted" id="times" style="text-align:center"></div>
       <div id="locked" style="display:none;text-align:center;margin-top:12px"><button class="btn" id="resetBtn">🔓 नया फ़ोन? Reset माँगें / Ask for reset</button><div id="rmsg" class="msg"></div></div></div>
 
+    <div id="offCard" class="card" style="display:none;background:#eef7ff"><b id="offt"></b>
+      <div class="muted">बदले में कौन सा दिन off लेंगे? 30 दिन के अंदर। / Which day will you take off instead? Within 30 days.</div>
+      <select id="offd"></select>
+      <button class="btn" id="offSave">सेव करें / Save</button>
+      <button class="btn" id="offLater" style="background:#66706a;margin-top:8px">अभी तय नहीं / Decide later</button><div id="offmsg" class="msg"></div></div>
+    <div id="offPlan" class="card" style="display:none;background:#eef7ff"></div>
     <div id="warn" class="card" style="display:none;background:#fff4e5"><b>कृपया ठीक करें / Please fix</b><div id="warnl"></div></div>
 
     <div class="card"><div class="muted" style="margin-bottom:4px">और कुछ? / Anything else?</div>
@@ -142,6 +148,34 @@ function showLocked(act) {
       .catch(function (e) { b.disabled = false; m("rmsg", e.message, false); });
   };
 }
+var OFFW = "";
+function renderOff(o) {
+  var c = $("offCard"), pl = $("offPlan");
+  if (o && o.planned && o.planned.length) { pl.style.display = "block"; pl.textContent = "🗓️ बदले का off / Your replacement day off: " + o.planned.join(", "); } else pl.style.display = "none";
+  var open = o && o.open && o.open.length ? o.open[0] : null;
+  if (!o || !(o.ask || open)) { c.style.display = "none"; return; }
+  OFFW = o.ask ? o.today : open.w;
+  var max = o.ask ? o.max : open.max;
+  $("offt").textContent = o.ask ? "🗓️ आज आपका साप्ताहिक off था / Today was your weekly off" : "🗓️ बदले का off अभी तय नहीं / Replacement day off not chosen (" + open.n + ")";
+  var sel = $("offd"), h = '<option value="">— दिन चुनें / Choose a day —</option>';
+  var d = new Date(OFFW + "T12:00:00");
+  for (var i = 1; i <= 30; i++) {
+    d.setDate(d.getDate() + 1);
+    var iso2 = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+    if (iso2 > max) break;
+    if ((o.offw || []).indexOf(["sun","mon","tue","wed","thu","fri","sat"][d.getDay()]) >= 0) continue;
+    h += '<option value="' + iso2 + '">' + ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.getDay()] + " " + d.getDate() + " " + ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.getMonth()] + "</option>";
+  }
+  sel.innerHTML = h;
+  c.style.display = "block";
+}
+function offSend(take) {
+  m("offmsg", "", true); waitOn("भेज रहे हैं... / Sending...");
+  api({ api: "offswap", w: OFFW, take: take }).then(function (x) { waitOff(); m("offmsg", x.msg, x.ok); if (x.ok) load(); })
+    .catch(function (e) { waitOff(); m("offmsg", e.message, false); });
+}
+$("offSave").onclick = function () { var t = $("offd").value; if (!t) { m("offmsg", "दिन चुनें / Choose a day", false); return; } offSend(t); };
+$("offLater").onclick = function () { offSend(""); };
 function m(id, t, ok) { var el = $(id); el.textContent = t; el.className = "msg " + (ok ? "ok" : "err"); }
 
 function show(s, cached) {
@@ -155,6 +189,7 @@ function show(s, cached) {
   else if (!s.outTime) { b.textContent = "Check out / जा रहा"; b.className = "big out"; b.onclick = function () { go("OUT"); }; }
   else { b.textContent = "आज का काम पूरा ✓"; b.className = "big done"; b.disabled = true; }
   $("times").textContent = (s.inTime ? "In " + s.inTime : "") + (s.outTime ? "  |  Out " + s.outTime : "");
+  renderOff(s.off);
   var w = $("warn");
   if (s.missed && s.missed.length) { w.style.display = "block"; $("warnl").textContent = s.missed.join(", ") + ". नीचे सुधार भेजें / Send a correction below."; }
   else w.style.display = "none";
