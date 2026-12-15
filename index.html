@@ -92,7 +92,12 @@ input,textarea,select{width:100%;box-sizing:border-box;font-size:17px;padding:10
       <div id="monStats" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"></div>
       <div class="muted" style="margin:12px 0 6px">दिन-दिन / Day by day</div>
       <div id="monDays" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px"></div>
-      <div class="muted" style="margin-top:10px;font-size:13px">हरा आया · पीला देर से · नीला छुट्टी · भूरा साप्ताहिक छुट्टी · लाल नहीं आया<br>Green present · Amber late · Blue leave · Grey weekly off · Red absent</div></div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;font-size:13px">
+        <span style="background:#dff0e1;color:#1f5a2e;border-radius:6px;padding:4px 10px">Present</span>
+        <span style="background:#fff1cc;color:#7a5200;border-radius:6px;padding:4px 10px">Late</span>
+        <span style="background:#dbe9fb;color:#1b4b8a;border-radius:6px;padding:4px 10px">Leave</span>
+        <span style="background:#e6e2dc;color:#5c554c;border-radius:6px;padding:4px 10px">Weekly off</span>
+        <span style="background:#fadcd9;color:#8a1f17;border-radius:6px;padding:4px 10px">Absent</span></div></div>
 
     <div id="pLeave" class="card pane"><b>🌴 छुट्टी चाहिए / Ask for leave</b>
       <div class="muted">बची हुई पेड छुट्टी / Paid leave left: <b id="bal">-</b><br>मैनेजर के मंज़ूर करने पर ही छुट्टी पक्की होगी। / Leave is confirmed only after approval.</div>
