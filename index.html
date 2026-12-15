@@ -78,6 +78,7 @@ input,textarea,select{width:100%;box-sizing:border-box;font-size:17px;padding:10
 
     <div class="card"><div class="muted" style="margin-bottom:4px">और कुछ? / Anything else?</div>
       <button class="opt" id="payOpt" data-p="pPay" style="display:none">🧾 मेरी पे-स्लिप<span id="payBadge" style="color:#b3261e;font-size:14px"></span><br><small>My payslips</small></button>
+      <button class="opt" id="monOpt" data-p="pMon" style="display:none">📅 मेरा महीना<br><small>My month</small></button>
       <button class="opt" data-p="pLeave">🌴 छुट्टी चाहिए<br><small>Ask for leave</small></button>
       <button class="opt" data-p="pOT">⏰ ओवरटाइम लिखें<br><small>Log extra hours worked</small></button>
       <button class="opt" data-p="pFix">✏️ आना / जाना दबाना भूल गए<br><small>Forgot to check in or out</small></button></div>
@@ -86,6 +87,12 @@ input,textarea,select{width:100%;box-sizing:border-box;font-size:17px;padding:10
       <div id="payList" class="muted" style="margin-top:6px">...</div>
       <div id="payDet" style="margin-top:10px"></div>
       <div id="pmsg" class="msg"></div></div>
+
+    <div id="pMon" class="card pane"><b>📅 मेरा महीना / My month</b> <span id="monLbl" class="muted"></span>
+      <div id="monStats" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"></div>
+      <div class="muted" style="margin:12px 0 6px">दिन-दिन / Day by day</div>
+      <div id="monDays" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px"></div>
+      <div class="muted" style="margin-top:10px;font-size:13px">हरा आया · पीला देर से · नीला छुट्टी · भूरा साप्ताहिक छुट्टी · लाल नहीं आया<br>Green present · Amber late · Blue leave · Grey weekly off · Red absent</div></div>
 
     <div id="pLeave" class="card pane"><b>🌴 छुट्टी चाहिए / Ask for leave</b>
       <div class="muted">बची हुई पेड छुट्टी / Paid leave left: <b id="bal">-</b><br>मैनेजर के मंज़ूर करने पर ही छुट्टी पक्की होगी। / Leave is confirmed only after approval.</div>
@@ -178,6 +185,21 @@ $("offSave").onclick = function () { var t = $("offd").value; if (!t) { m("offms
 $("offLater").onclick = function () { offSend(""); };
 function m(id, t, ok) { var el = $(id); el.textContent = t; el.className = "msg " + (ok ? "ok" : "err"); }
 
+function renderMonth(m) {
+  $("monOpt").style.display = m ? "" : "none";
+  if (!m) return;
+  $("monLbl").textContent = m.label;
+  function box(n, hi, en, sub) { return '<div style="background:#eef4ee;border-radius:10px;padding:10px"><div class="muted" style="font-size:13px">' + hi + " / " + en + '</div><div style="font-size:24px;font-weight:600">' + n + (sub ? ' <span class="muted" style="font-size:13px;font-weight:400">' + sub + "</span>" : "") + "</div></div>"; }
+  var h = box(m.present, "आए", "Days present", "of " + m.working) + box(m.late, "देर से", "Late days", "") + box(m.leaveLeft, "छुट्टी बची", "Leave left", "day") +
+    box(m.otOk, "ओवरटाइम", "Overtime", "hrs");
+  if (m.otWait) h += '<div class="muted" style="grid-column:1/3;font-size:13px">+ ' + m.otWait + " hr approval का इंतज़ार / waiting for approval</div>";
+  $("monStats").innerHTML = h;
+  var C = { P: ["#dff0e1", "#1f5a2e"], L: ["#fff1cc", "#7a5200"], V: ["#dbe9fb", "#1b4b8a"], O: ["#e6e2dc", "#5c554c"], A: ["#fadcd9", "#8a1f17"], N: ["#fff", "#999"] };
+  var d = "";
+  for (var i = 0; i < m.days.length; i++) { var c = C[m.days[i]] || C.N; d += '<div style="background:' + c[0] + ";color:" + c[1] + ';border-radius:6px;padding:8px 0;text-align:center;font-size:14px">' + (i + 1) + "</div>"; }
+  $("monDays").innerHTML = d;
+}
+
 function show(s, cached) {
   $("loading").style.display = "none"; $("app").style.display = "block";
   $("sync").textContent = cached ? "Updating..." : "";
@@ -190,6 +212,7 @@ function show(s, cached) {
   else { b.textContent = "आज का काम पूरा ✓"; b.className = "big done"; b.disabled = true; }
   $("times").textContent = (s.inTime ? "In " + s.inTime : "") + (s.outTime ? "  |  Out " + s.outTime : "");
   renderOff(s.off);
+  renderMonth(s.month);
   var w = $("warn");
   if (s.missed && s.missed.length) { w.style.display = "block"; $("warnl").textContent = s.missed.join(", ") + ". नीचे सुधार भेजें / Send a correction below."; }
   else w.style.display = "none";
