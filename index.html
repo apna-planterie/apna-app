@@ -32,6 +32,7 @@ input,textarea,select{width:100%;box-sizing:border-box;font-size:17px;padding:10
 @media print{body *{visibility:hidden}#payPrint,#payPrint *{visibility:visible}#payPrint{position:absolute;left:0;top:0;width:100%}}
 .chip{display:inline-block;font-size:12px;border-radius:10px;padding:2px 8px;background:#eee;margin-left:6px}
 #sync{font-size:12px;color:#9aa39c;text-align:right;min-height:14px}
+.lvm{flex:1;text-align:center;background:#eef4ee;border:1.5px solid #cfe0d1;border-radius:10px;padding:10px 4px;font-size:14px;color:#1f2a22;line-height:1.3;font-family:inherit}.lvm small{display:block;font-size:11px;color:#66706a}.lvm.on{background:#dff0e1;border-color:#2f7d46}
 </style>
 </head>
 <body>
@@ -79,7 +80,7 @@ input,textarea,select{width:100%;box-sizing:border-box;font-size:17px;padding:10
     <div class="card"><div class="muted" style="margin-bottom:4px">और कुछ? / Anything else?</div>
       <button class="opt" id="payOpt" data-p="pPay" style="display:none">🧾 मेरी पे-स्लिप<span id="payBadge" style="color:#b3261e;font-size:14px"></span><br><small>My payslips</small></button>
       <button class="opt" id="monOpt" data-p="pMon" style="display:none">📅 मेरा महीना<br><small>My month</small></button>
-      <button class="opt" data-p="pLeave">🌴 छुट्टी चाहिए<br><small>Ask for leave</small></button>
+      <button class="opt" data-p="pLeave">🌴 छुट्टी / आधा दिन चाहिए<br><small>Ask for leave / half day</small></button>
       <button class="opt" data-p="pOT">⏰ ओवरटाइम लिखें<br><small>Log extra hours worked</small></button>
       <button class="opt" data-p="pFix">✏️ आना / जाना दबाना भूल गए<br><small>Forgot to check in or out</small></button></div>
 
@@ -99,12 +100,18 @@ input,textarea,select{width:100%;box-sizing:border-box;font-size:17px;padding:10
         <span style="background:#e6e2dc;color:#5c554c;border-radius:6px;padding:4px 10px">Weekly off</span>
         <span style="background:#fadcd9;color:#8a1f17;border-radius:6px;padding:4px 10px">Absent</span></div></div>
 
-    <div id="pLeave" class="card pane"><b>🌴 छुट्टी चाहिए / Ask for leave</b>
+    <div id="pLeave" class="card pane"><b>🌴 छुट्टी / आधा दिन / Leave / half day</b>
       <div class="muted">बची हुई पेड छुट्टी / Paid leave left: <b id="bal">-</b><br>मैनेजर के मंज़ूर करने पर ही छुट्टी पक्की होगी। / Leave is confirmed only after approval.</div>
-      <label class="muted">From / से</label><select id="from"></select>
-      <label class="muted">To / तक</label><select id="to"></select>
+      <label class="muted" style="display:block;margin-top:10px">कितना? / How much?</label>
+      <div id="lvMode" style="display:flex;gap:6px;margin:4px 0">
+        <button type="button" class="lvm on" data-m="">पूरा दिन<small>Full day</small></button>
+        <button type="button" class="lvm" data-m="first">पहला हिस्सा<small>First half</small></button>
+        <button type="button" class="lvm" data-m="second">दूसरा हिस्सा<small>Second half</small></button></div>
+      <label class="muted" id="fromLbl">From / से</label><select id="from"></select>
+      <span id="toWrap"><label class="muted">To / तक</label><select id="to"></select></span>
+      <div id="lvHint" style="display:none;margin-top:8px;background:#fff4e5;border-radius:8px;padding:9px 10px;font-size:13px;color:#7a4a00"></div>
       <label class="muted">Reason / कारण</label><textarea id="reason" rows="2" placeholder="🎤 कीबोर्ड का माइक दबाकर बोलें"></textarea>
-      <button class="btn" id="leaveBtn">छुट्टी माँगें / Ask for leave</button><div id="lmsg" class="msg"></div></div>
+      <button class="btn" id="leaveBtn">भेजें / Send request</button><div id="lmsg" class="msg"></div></div>
 
     <div id="pOT" class="card pane"><b>⏰ ओवरटाइम लिखें / Log extra hours</b>
       <div class="muted">कितने घंटे ज़्यादा काम किया और क्या काम था। मैनेजर मंज़ूर करेंगे। / How many extra hours and what for. Your manager approves.</div>
@@ -210,7 +217,8 @@ function show(s, cached) {
   $("sync").textContent = cached ? "Updating..." : "";
   if (!cached) { try { localStorage.setItem("apnaState", JSON.stringify({ day: new Date().toDateString(), s: s })); } catch (e) {} }
   $("day").textContent = s.today; $("hello").textContent = "नमस्ते, " + s.name;
-  $("shift").textContent = "Shift " + s.shift + " | " + s.location; $("bal").textContent = s.balance;
+  if (!s.half) window.shiftOrig = s.shift;
+  $("shift").textContent = "Shift " + s.shift + (s.half ? (s.half === "first" ? " (पहला हिस्सा छुट्टी / first half off)" : " (दूसरा हिस्सा छुट्टी / second half off)") : "") + " | " + s.location; $("bal").textContent = s.balance;
   var b = $("main"); b.disabled = false;
   if (!s.inTime) { b.textContent = "Check in / आ गया"; b.className = "big in"; b.onclick = function () { go("IN"); }; }
   else if (!s.outTime) { b.textContent = "Check out / जा रहा"; b.className = "big out"; b.onclick = function () { go("OUT"); }; }
@@ -257,7 +265,32 @@ function submit(btnId, msgId, params, after) {
       .catch(function (e) { waitOff(); m(msgId, e.message, false); });
   };
 }
-submit("leaveBtn", "lmsg", function () { return { api: "leave", from: $("from").value, to: $("to").value, reason: $("reason").value }; }, function () { $("reason").value = ""; });
+var lvMode = "";
+function setLvMode(md) {
+  lvMode = md;
+  var bs = document.querySelectorAll(".lvm");
+  for (var i = 0; i < bs.length; i++) bs[i].className = "lvm" + (bs[i].getAttribute("data-m") === md ? " on" : "");
+  $("toWrap").style.display = md ? "none" : "block";
+  $("fromLbl").textContent = md ? "कौन सा दिन? / Which day?" : "From / से";
+  var h = $("lvHint");
+  if (!md) { h.style.display = "none"; return; }
+  var t = "";
+  var q = (window.shiftOrig || "").match(/(\d{1,2}):(\d{2})\D+(\d{1,2}):(\d{2})/);
+  if (q) {
+    var a = +q[1] * 60 + +q[2], b = +q[3] * 60 + +q[4], mid = Math.round((a + b) / 2 / 5) * 5;
+    var f = function (x) { var hh = Math.floor(x / 60), mm = x % 60, ap = hh >= 12 ? "pm" : "am"; hh = hh % 12 || 12; return hh + ":" + (mm < 10 ? "0" : "") + mm + " " + ap; };
+    t = md === "first" ? "आप " + f(a) + " से " + f(mid) + " तक छुट्टी पर, " + f(mid) + " से " + f(b) + " तक काम। / Off " + f(a) + " to " + f(mid) + ", work " + f(mid) + " to " + f(b) + "."
+      : "आप " + f(a) + " से " + f(mid) + " तक काम, उसके बाद छुट्टी। / Work " + f(a) + " to " + f(mid) + ", off after that.";
+  }
+  var bal = Number($("bal").textContent) || 0;
+  t += (t ? " " : "") + "आधा दिन की छुट्टी गिनी जाएगी। / Uses half a day of leave." + (bal < 0.5 ? " पेड छुट्टी नहीं बची, यह आधा दिन बिना तनख़्वाह होगा। / No paid leave left, so this half day is unpaid." : "");
+  h.textContent = t; h.style.display = "block";
+}
+(function () {
+  var bs = document.querySelectorAll(".lvm");
+  for (var i = 0; i < bs.length; i++) bs[i].onclick = function () { setLvMode(this.getAttribute("data-m")); };
+})();
+submit("leaveBtn", "lmsg", function () { return { api: "leave", from: $("from").value, to: lvMode ? $("from").value : $("to").value, reason: $("reason").value, half: lvMode }; }, function () { $("reason").value = ""; });
 submit("otBtn", "omsg", function () { return { api: "ot", date: $("otd").value, hours: $("oth").value, reason: $("otr").value }; }, function () { $("otr").value = ""; $("oth").value = ""; });
 submit("fixBtn", "fmsg", function () { return { api: "fix", date: $("fxd").value, action: $("fxa").value, time: $("fxt").value, reason: $("fxr").value }; }, function () { $("fxr").value = ""; });
 
