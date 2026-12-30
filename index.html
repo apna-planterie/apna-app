@@ -77,6 +77,7 @@ input,textarea,select{width:100%;box-sizing:border-box;font-size:17px;padding:10
     <div id="offPlan" class="card" style="display:none;background:#eef7ff"></div>
     <div id="warn" class="card" style="display:none;background:#fff4e5"><b>कृपया ठीक करें / Please fix</b><div id="warnl"></div></div>
 
+    <a id="apprBar" href="/approve.html" style="display:none;text-decoration:none"><div class="card" style="background:#eef7f0;margin-bottom:12px"><b id="apprTxt" style="font-size:18px;color:#1f5a2e">✅ Approvals</b><br><span class="muted" id="apprSub"></span></div></a>
     <div class="card"><div class="muted" style="margin-bottom:4px">और कुछ? / Anything else?</div>
       <button class="opt" id="payOpt" data-p="pPay" style="display:none">🧾 मेरी पे-स्लिप<span id="payBadge" style="color:#b3261e;font-size:14px"></span><br><small>My payslips</small></button>
       <button class="opt" id="monOpt" data-p="pMon" style="display:none">📅 मेरा महीना<br><small>My month</small></button>
@@ -233,7 +234,18 @@ function show(s, cached) {
     return '<div class="row"><span>' + r.text + '</span><b>' + r.status + '</b></div>';
   }).join("") : "No requests yet";
 }
+function checkAppr() {
+  api({ api: "approvals" }).then(function (x) {
+    if (!x || !x.ok) return;
+    var n = x.pending.length, bar = $("apprBar");
+    $("apprTxt").textContent = "✅ Approvals" + (n ? " (" + n + " waiting)" : "");
+    $("apprSub").textContent = n ? "Tap to approve or reject" : "Nothing waiting. Tap to see recent decisions";
+    bar.firstChild.style.background = n ? "#fff1cc" : "#eef7f0";
+    bar.style.display = "block";
+  }).catch(function () {});
+}
 function load() {
+  checkAppr();
   api({ api: "state" }).then(function (s) { show(s, false); }).catch(function (e) {
     $("loading").style.display = "none"; $("app").style.display = "block"; m("msg", e.message, false);
   });
