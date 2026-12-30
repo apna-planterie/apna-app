@@ -92,12 +92,16 @@ function loadList(quiet) {
 document.addEventListener("click", function (e) {
   var b = e.target.closest ? e.target.closest(".dec") : null; if (!b) return;
   var all = document.querySelectorAll(".dec"); for (var i = 0; i < all.length; i++) all[i].disabled = true;
-  $("toast").textContent = "Saving...";
+  var box = b.closest(".it"), word = b.getAttribute("data-d") === "Approved" ? "Approving" : "Rejecting";
+  if (box) { box.style.background = b.getAttribute("data-d") === "Approved" ? "#dff0e1" : "#fadcd9"; box.innerHTML = '<b>' + esc(box.querySelector("b").textContent) + '</b><div class="sub" style="font-size:16px;margin-top:8px">⏳ ' + word + '... please wait</div>'; }
+  $("toast").textContent = "";
   call({ api: "approve", r: b.getAttribute("data-r"), d: b.getAttribute("data-d") })
     .then(function (x) { $("toast").textContent = x.msg || (x.notAllowed ? x.msg : "Done"); loadList(); })
     .catch(function (er) { $("toast").textContent = "Could not save: " + er.message; loadList(); });
 });
-setInterval(function () { if (!document.hidden && $("lst").style.display === "block") loadList(true); }, 60000);
+var busy = false;
+setInterval(function () { if (!document.hidden && $("lst").style.display === "block" && !document.querySelector(".dec:disabled")) loadList(true); }, 20000);
+document.addEventListener("visibilitychange", function () { if (!document.hidden && $("lst").style.display === "block" && !document.querySelector(".dec:disabled")) loadList(true); });
 </script>
 </body>
 </html>

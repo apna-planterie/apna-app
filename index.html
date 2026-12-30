@@ -244,6 +244,7 @@ function checkAppr() {
     bar.style.display = "block";
   }).catch(function () {});
 }
+document.addEventListener("visibilitychange", function () { if (!document.hidden) checkAppr(); });
 function load() {
   checkAppr();
   api({ api: "state" }).then(function (s) { show(s, false); }).catch(function (e) {
