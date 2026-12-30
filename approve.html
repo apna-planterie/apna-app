@@ -13,15 +13,29 @@ body{font-family:Arial,sans-serif;background:#f4f1ea;margin:0;color:#1f2a22}
 h1{color:#2f5d3a;font-size:22px;margin:10px 0}
 p{font-size:18px}
 .ok{color:#2f7d46}.err{color:#b3261e}
+#lst{max-width:480px;margin:0 auto;padding:16px;display:none}
+#lst h1{text-align:left;margin:6px 0 2px}
+.sec{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:#66706a;margin:18px 0 6px}
+.it{background:#fff;border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.it b{font-size:17px}.it .sub{font-size:13px;color:#66706a;margin-top:4px}
+.row{display:flex;gap:8px;margin-top:10px}
+.row button{flex:1;font-size:17px;padding:12px;border:0;border-radius:12px;color:#fff}
+.yes{background:#2f7d46}.no{background:#b3261e}
+.tag{display:inline-block;border-radius:6px;padding:2px 8px;font-size:12px;margin-right:6px}
+.t-A{background:#dff0e1;color:#1f5a2e}.t-R{background:#fadcd9;color:#8a1f17}
+.empty{background:#fff;border-radius:14px;padding:16px;color:#66706a}
+#toast{font-size:15px;margin:8px 0;min-height:20px}
 </style>
 </head>
 <body>
-<div class="w"><div class="card">
+<div id="lst"><img src="/icons/logo.png" width="40" height="40" alt=""><h1>Approvals</h1><div id="toast"></div><div id="lstBody">Loading...</div></div>
+<div class="w" id="mainw"><div class="card">
   <img src="/icons/logo.png" width="64" height="64" alt="">
   <h1 id="h">Saving...</h1>
   <p id="m"></p>
   <button id="rem" style="display:none;font-size:18px;padding:14px 18px;border:0;border-radius:12px;background:#006b60;color:#fff;margin-top:6px">🔔 Remind Himank &amp; Farial</button>
   <p id="m2"></p>
+  <p style="font-size:16px"><a href="/approve.html" style="color:#006b60">See all approvals</a></p>
   <p style="font-size:14px;color:#66706a">You can close this page.</p>
 </div></div>
 <script>
@@ -45,12 +59,45 @@ function remind() {
 }
 $("rem").onclick = remind;
 if (q.get("m") === "remind") remind();
+else if (!q.get("r")) loadList();
 else call({ api: "approve", r: q.get("r") || "", d: q.get("d") || "" })
   .then(function (x) {
     if (x.notAllowed) { say("Not allowed", x.msg + (x.status && x.status !== "Pending" ? " (Already " + String(x.status).toLowerCase() + ".)" : ""), false); if (x.status === "Pending") $("rem").style.display = "inline-block"; return; }
     say(q.get("d") === "Approved" ? "✅ Done" : "❌ Done", x.msg, true);
   })
   .catch(function (e) { say("Could not save", e.message, false); });
+function esc(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+function card(r, pend) {
+  var h = '<div class="it"><b>' + esc(r.text) + '</b>';
+  if (r.reason) h += '<div class="sub">' + esc(r.reason.replace(/<br>/g, " ")) + '</div>';
+  if (pend) {
+    h += '<div class="sub">Asked ' + esc(r.asked) + '</div><div class="row"><button class="yes dec" data-r="' + esc(r.rid) + '" data-d="Approved">Approve</button><button class="no dec" data-r="' + esc(r.rid) + '" data-d="Rejected">Reject</button></div>';
+  } else {
+    h += '<div class="sub"><span class="tag ' + (r.status === "Approved" ? "t-A" : "t-R") + '">' + esc(r.status) + '</span>' + (r.by ? "by " + esc(r.by) + ", " : "") + esc(r.when) + '</div>';
+  }
+  return h + '</div>';
+}
+function loadList(quiet) {
+  document.getElementById("mainw").style.display = "none"; $("lst").style.display = "block";
+  call({ api: "approvals" }).then(function (x) {
+    if (x.notAllowed) { $("lstBody").innerHTML = '<div class="empty">' + esc(x.msg) + '</div>'; return; }
+    document.title = (x.pending.length ? "(" + x.pending.length + ") " : "") + "Approvals";
+    var h = '<div class="sec">Waiting for you (' + x.pending.length + ')</div>';
+    h += x.pending.length ? x.pending.map(function (r) { return card(r, true); }).join("") : '<div class="empty">Nothing waiting. All clear.</div>';
+    h += '<div class="sec">Decided in the last 7 days</div>';
+    h += x.recent.length ? x.recent.map(function (r) { return card(r, false); }).join("") : '<div class="empty">Nothing yet.</div>';
+    $("lstBody").innerHTML = h;
+  }).catch(function (e) { if (!quiet) $("lstBody").innerHTML = '<div class="empty">Could not load: ' + esc(e.message) + '</div>'; });
+}
+document.addEventListener("click", function (e) {
+  var b = e.target.closest ? e.target.closest(".dec") : null; if (!b) return;
+  var all = document.querySelectorAll(".dec"); for (var i = 0; i < all.length; i++) all[i].disabled = true;
+  $("toast").textContent = "Saving...";
+  call({ api: "approve", r: b.getAttribute("data-r"), d: b.getAttribute("data-d") })
+    .then(function (x) { $("toast").textContent = x.msg || (x.notAllowed ? x.msg : "Done"); loadList(); })
+    .catch(function (er) { $("toast").textContent = "Could not save: " + er.message; loadList(); });
+});
+setInterval(function () { if (!document.hidden && $("lst").style.display === "block") loadList(true); }, 60000);
 </script>
 </body>
 </html>
